@@ -64,7 +64,7 @@ smaller so the tab is not killed for memory: 1,000 screens on the GPU path and 2
 Safari and every iPhone or iPad browser have no HTML-in-Canvas yet, so they run the DOM version and
 say so.
 
-Status: early (0.6). The API can still change.
+Status: early (0.7). The API can still change.
 
 ```sh
 npm install gpucanvas
