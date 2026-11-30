@@ -5,6 +5,7 @@ import {
   containsPoint,
   intersection,
   intersects,
+  mapRect,
   sameRect,
   unionOf,
   type Rect,
@@ -104,5 +105,18 @@ describe('sameRect', () => {
   test('is false when either side is null', () => {
     expect(sameRect(null, rect(0, 0, 1, 1))).toBe(false);
     expect(sameRect(rect(0, 0, 1, 1), null)).toBe(false);
+  });
+});
+
+describe('mapRect', () => {
+  test('keeps a rect in the same place inside its box as the box moves and stretches', () => {
+    expect(mapRect(rect(20, 10, 10, 10), rect(0, 0, 100, 50), rect(50, 0, 200, 100))).toEqual(
+      rect(90, 20, 20, 20),
+    );
+  });
+  test('only moves along an axis where the box has no size', () => {
+    expect(mapRect(rect(0, 0, 0, 10), rect(0, 0, 0, 10), rect(5, 5, 0, 10))).toEqual(
+      rect(5, 5, 0, 10),
+    );
   });
 });

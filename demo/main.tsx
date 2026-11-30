@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import {
   animateEffect,
+  applyTransform,
   bindEditor,
   createAgentView,
   createMarks,
@@ -16,7 +17,6 @@ import {
   type GpuCanvas as GpuCanvasInstance,
   type Marks,
   type EditorOptions,
-  type TransformEvent,
 } from '../src/index';
 import { GpuCanvas, labelComponent, pickComponents } from '../src/react';
 import { finishBench, loadResults, runBench, type BenchResult } from './bench';
@@ -151,28 +151,6 @@ function useProgressiveMount(total: number, start: boolean) {
 }
 
 /**
- * The demo applies moves and resizes straight to the DOM: nodes through `updateNode`, elements
- * inside them through their own style. A real editor would write its document instead.
- */
-function applyTransform(canvas: GpuCanvasInstance, event: TransformEvent) {
-  event.layers.forEach((layer, i) => {
-    const element = layer[0] as HTMLElement;
-    const from = event.from[i];
-    const to = event.to[i];
-    if (canvas.getNodeOf(element) === element) return canvas.updateNode(element, to);
-    if (event.phase === 'start') element.dataset.translate = element.style.translate;
-    const [x = 0, y = 0] = (element.dataset.translate ?? '')
-      .split(' ')
-      .map((v) => parseFloat(v) || 0);
-    element.style.translate = `${x + to.x - from.x}px ${y + to.y - from.y}px`;
-    if (event.kind === 'resize') {
-      element.style.width = `${to.width}px`;
-      element.style.height = `${to.height}px`;
-    }
-  });
-}
-
-/**
  * Takes a node away through a transition and brings it back, then puts back the toolbar effect
  * as it is by then.
  */
@@ -293,6 +271,7 @@ function App() {
     const editor = bindEditor(canvas, {
       ...editorOptions(pick),
       trigger: edit ? 'click' : 'shift-click',
+      // Straight to the DOM. A real editor would write its document instead.
       onTransform: edit ? (event) => applyTransform(canvas, event) : undefined,
     });
     const onSelected = (run: (node: HTMLElement) => void) => () => {

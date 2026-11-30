@@ -94,17 +94,21 @@ the outlines, 2 CSS pixels wide at any zoom, and they follow their element's lay
 sizes, handles and snapping guides sit in a thin overlay above it.
 
 ```ts
-import { bindEditor } from 'gpucanvas';
+import { applyTransform, bindEditor } from 'gpucanvas';
 
 const editor = bindEditor(canvas, {
   pick: 'element', // 'node' (default), 'element', or a function
   trigger: 'click', // an edit mode; the default 'shift-click' leaves clicks to your components
   onChange: (layers) => console.log(layers),
-  onTransform: ({ phase, layers, to }) => {
-    // The editor never moves anything itself. Apply `to` with updateNode, state or styles.
-  },
+  onTransform: (event) => applyTransform(canvas, event), // drag to move, handles to resize
 });
 ```
+
+The editor never moves anything itself, so your app decides what a move means. `applyTransform`
+applies it to the DOM: nodes through `updateNode`, and elements inside nodes through a CSS
+`translate`, plus `width` and `height` on resize, so the layout around them stays put. Escape
+during a drag puts everything back. To save moves in your own document, read `phase`, `layers`
+and `to` from the event and write them there, with or without calling `applyTransform` too.
 
 A click selects the outermost layer under the pointer, a whole node. Each double-click goes one
 layer deeper, and later clicks stay at that depth. Wrappers the size of their parent are skipped,
@@ -138,6 +142,9 @@ import { labelComponent, pickComponents, useEditor } from 'gpucanvas/react';
 const { selected, clear } = useEditor({ pick: pickComponents, label: labelComponent });
 // Click a screen, double-click: SignIn, SignInCard, Button.
 ```
+
+A `<CanvasNode>` is placed by its `x` and `y` props, so to keep a moved node where it was
+dropped, store `to` in your state on the `end` phase.
 
 `pickComponents` and `componentOf` read React's internal fibers, as click-to-component tools do.
 Production builds usually minify component names, so mark components with your own attributes

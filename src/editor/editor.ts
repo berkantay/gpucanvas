@@ -2,7 +2,7 @@ import { rectToScreen, screenToWorld, viewOf } from '../core/camera';
 import { pointIn } from '../core/input';
 import { createLayers, layerIn, layerRect, sameLayer, type EditorPick, type Layer } from './layers';
 import { createOverlay, guideRect, HANDLE_ANCHORS, handleAt, type Handle } from './overlay';
-import { unionOf, type Point, type Rect } from '../core/rect';
+import { mapRect, unionOf, type Point, type Rect } from '../core/rect';
 import { snapRect, type Guide } from './snap';
 import { SURFACE_Z, type GpuCanvas } from '../types';
 
@@ -43,9 +43,9 @@ export interface EditorOptions {
   /** Called with the new selection after every change. */
   onChange?: (selected: Layer[]) => void;
   /**
-   * Called through every move and resize. The editor never moves anything itself: apply `to`
-   * (`updateNode`, state, styles) to make it real. Handles and drag-to-move need this and the
-   * `'click'` trigger.
+   * Called through every move and resize. The editor never moves anything itself: pass
+   * `(event) => applyTransform(canvas, event)`, or apply `to` your own way (`updateNode`, state,
+   * styles). Handles and drag-to-move need this and the `'click'` trigger.
    */
   onTransform?: (event: TransformEvent) => void;
   /** Labels, frame and handles. Default `#4f8cff`. */
@@ -367,14 +367,7 @@ export function bindEditor(canvas: GpuCanvas, options: EditorOptions = {}): Edit
       }
     }
     // Every layer keeps its place inside the group.
-    const sx = next.width / bounds.width;
-    const sy = next.height / bounds.height;
-    gesture.to = gesture.from.map((rect) => ({
-      x: next.x + (rect.x - bounds.x) * sx,
-      y: next.y + (rect.y - bounds.y) * sy,
-      width: rect.width * sx,
-      height: rect.height * sy,
-    }));
+    gesture.to = gesture.from.map((rect) => mapRect(rect, bounds, next));
     emit(gesture, 'move');
     draw();
   };

@@ -15,6 +15,18 @@ export const center = (rect: Rect): Point => ({
   y: rect.y + rect.height / 2,
 });
 
+/** Where `rect` lands when the box `from` around it is moved and stretched to `to`. */
+export const mapRect = (rect: Rect, from: Rect, to: Rect): Rect => {
+  const sx = from.width > 0 ? to.width / from.width : 1;
+  const sy = from.height > 0 ? to.height / from.height : 1;
+  return {
+    x: to.x + (rect.x - from.x) * sx,
+    y: to.y + (rect.y - from.y) * sy,
+    width: rect.width * sx,
+    height: rect.height * sy,
+  };
+};
+
 export const containsPoint = (rect: Rect, point: Point) =>
   point.x >= rect.x &&
   point.x < rect.x + rect.width &&
