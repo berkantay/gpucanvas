@@ -2,6 +2,32 @@ import { mapRect, type Rect } from '../core/rect';
 import type { GpuCanvas } from '../types';
 import type { TransformEvent } from './editor';
 
+/**
+ * Follows a gesture through its events. For every element of the moving layers, `begin` records
+ * what it needs as the gesture starts (null skips the element), and `each` gets that record and
+ * where the element should be now. Each caller keeps its own `starts`.
+ */
+export function followTransform<T extends { rect: Rect }>(
+  starts: WeakMap<Element, T>,
+  event: TransformEvent,
+  begin: (element: Element) => T | null,
+  each: (start: T, next: Rect) => void,
+): void {
+  event.layers.forEach((layer, i) => {
+    for (const element of layer) {
+      // A caller that only forwards later phases still starts from where the element is.
+      let start = starts.get(element);
+      if (event.phase === 'start' || !start) {
+        const begun = begin(element);
+        if (!begun) continue;
+        starts.set(element, (start = begun));
+      }
+      each(start, mapRect(start.rect, event.from[i], event.to[i]));
+      if (event.phase === 'end' || event.phase === 'cancel') starts.delete(element);
+    }
+  });
+}
+
 /** Something a gesture moves, as it was when the gesture began. */
 interface Start {
   rect: Rect;
@@ -62,21 +88,13 @@ function startOf(canvas: GpuCanvas, element: HTMLElement): Start | null {
  * cancel puts their inline styles back. Inline elements, which ignore `translate` and sizes,
  * do not move, and flex or grid rules can override a size.
  *
- * In React, a `<CanvasNode>` is placed by its props: store `to` on `end` to keep a move.
+ * In React, a `<CanvasNode>` is placed by its props: keep a move with its `onRectChange`.
  */
 export function applyTransform(canvas: GpuCanvas, event: TransformEvent): void {
-  event.layers.forEach((layer, i) => {
-    for (const element of layer) {
-      if (!(element instanceof HTMLElement)) continue;
-      if (event.phase === 'start' || !starts.has(element)) {
-        const start = startOf(canvas, element);
-        if (!start) continue;
-        starts.set(element, start);
-      }
-      const start = starts.get(element)!;
-      if (event.phase === 'cancel') start.restore();
-      else start.apply(mapRect(start.rect, event.from[i], event.to[i]));
-      if (event.phase === 'end' || event.phase === 'cancel') starts.delete(element);
-    }
-  });
+  followTransform(
+    starts,
+    event,
+    (element) => (element instanceof HTMLElement ? startOf(canvas, element) : null),
+    (start, next) => (event.phase === 'cancel' ? start.restore() : start.apply(next)),
+  );
 }

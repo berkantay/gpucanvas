@@ -143,8 +143,17 @@ const { selected, clear } = useEditor({ pick: pickComponents, label: labelCompon
 // Click a screen, double-click: SignIn, SignInCard, Button.
 ```
 
-A `<CanvasNode>` is placed by its `x` and `y` props, so to keep a moved node where it was
-dropped, store `to` in your state on the `end` phase.
+A `<CanvasNode>` is placed by its props, so a move lasts once your state has it.
+`onRectChange` hands you the node's new rect through every move and resize:
+
+```tsx
+const canvas = useGpuCanvas();
+useEditor({ trigger: 'click', onTransform: (event) => applyTransform(canvas!, event) });
+
+<CanvasNode {...card.rect} onRectChange={(rect) => moveCard(card.id, rect)}>
+  <Card {...card} />
+</CanvasNode>;
+```
 
 `pickComponents` and `componentOf` read React's internal fibers, as click-to-component tools do.
 Production builds usually minify component names, so mark components with your own attributes

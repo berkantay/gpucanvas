@@ -19,10 +19,17 @@ import {
   type GpuCanvas as GpuCanvasInstance,
   type GpuCanvasOptions,
   type Layer,
+  type Rect,
+  type TransformEvent,
 } from './index';
 import { defaultLabel } from './editor/editor';
+import { followTransform } from './editor/apply';
 
 const CanvasContext = createContext<GpuCanvasInstance | null>(null);
+
+type RectChange = (rect: Rect, phase: TransformEvent['phase']) => void;
+/** Each `<CanvasNode>`'s `onRectChange`, by its node, for `useEditor` to call. */
+const rectChanges = new WeakMap<Element, RectChange>();
 
 export interface GpuCanvasProps extends GpuCanvasOptions {
   children?: ReactNode;
@@ -90,6 +97,12 @@ export interface CanvasNodeProps {
   effect?: Effect | null;
   /** Up to four parameters for `effect`; its defaults otherwise. */
   effectParams?: readonly number[];
+  /**
+   * Called through every move and resize `useEditor` makes to this node, with where it should be
+   * now (on `cancel`, where it started). The node is placed by its props, so store `rect` in
+   * your state to keep it there. Needs `useEditor`'s `onTransform`, like the handles do.
+   */
+  onRectChange?: RectChange;
 }
 
 /** A live DOM node placed on the canvas in world units. Events, focus and state work as usual. */
@@ -103,6 +116,7 @@ export function CanvasNode({
   style,
   effect = null,
   effectParams,
+  onRectChange,
 }: CanvasNodeProps) {
   const canvas = useContext(CanvasContext);
   if (!canvas) throw new Error('<CanvasNode> must be inside <GpuCanvas>');
@@ -123,6 +137,12 @@ export function CanvasNode({
   useLayoutEffect(() => {
     element.className = className ?? '';
   }, [element, className]);
+
+  useLayoutEffect(() => {
+    if (!onRectChange) return;
+    rectChanges.set(element, onRectChange);
+    return () => void rectChanges.delete(element);
+  }, [element, onRectChange]);
 
   const paramsKey = effectParams?.join(',');
   useLayoutEffect(() => {
@@ -155,6 +175,7 @@ export function useEditor(options: EditorOptions = {}) {
 
   useEffect(() => {
     if (!canvas) return;
+    const nodeStarts = new WeakMap<Element, { rect: Rect; change: RectChange }>();
     const bound = bindEditor(canvas, {
       pick:
         pick === 'function'
@@ -171,7 +192,21 @@ export function useEditor(options: EditorOptions = {}) {
         setSelected(next);
         latest.current.onChange?.(next);
       },
-      onTransform: transforms ? (event) => latest.current.onTransform?.(event) : undefined,
+      onTransform: transforms
+        ? (event) => {
+            followTransform(
+              nodeStarts,
+              event,
+              (element) => {
+                const change = rectChanges.get(element);
+                const rect = canvas.getNodeRect(element as HTMLElement);
+                return change && rect ? { rect, change } : null;
+              },
+              (start, next) => start.change(next, event.phase),
+            );
+            latest.current.onTransform?.(event);
+          }
+        : undefined,
     });
     editor.current = bound;
     return () => {
