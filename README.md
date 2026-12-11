@@ -358,6 +358,18 @@ Arrows and pins also take a world point in place of an element. Marks are SVG an
 layer above the canvas, so they work with both backends. In the demo, both are on `window`:
 `agentView` and `marks`.
 
+## Live documents (iframes)
+
+A node whose subtree contains an `<iframe>` hosts a live document: one that keeps painting on
+its own. In GPU mode that node's page re-rasterizes on every frame the document paints, and can
+starve the shared raster budget (`drawElementImageToTexture` allows 250-550 calls per second
+across all pages), stalling the whole canvas — micro-frontend wrappers such as wujie also host
+hidden iframes and behave the same. The DOM backend is unaffected.
+
+Keep such nodes outside the canvas: render them in a plain DOM layer that follows the camera
+(`screen = (world - camera) x zoom`), the way marks do, instead of a `<CanvasNode>`. `addNode`
+warns once when it first sees an iframe inside a node.
+
 ## Run the demo
 
 ```sh

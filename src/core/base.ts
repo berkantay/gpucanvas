@@ -19,6 +19,25 @@ export interface BaseNode {
 const styleNode = (element: HTMLElement) =>
   Object.assign(element.style, { boxSizing: 'border-box', contain: 'strict', overflow: 'hidden' });
 
+const warnedOfLiveDocuments = new WeakSet<HTMLElement>();
+
+/**
+ * A subtree with an `<iframe>` hosts a live document: one that keeps painting on its own. In GPU
+ * mode its page re-rasterizes on every frame the document paints, and can starve the shared
+ * raster budget (`drawElementImageToTexture` allows 250-550 calls per second across all pages),
+ * stalling the whole canvas. The DOM backend is unaffected. Such nodes are better placed outside
+ * the canvas, in a DOM layer that follows the camera.
+ */
+const warnOnLiveDocument = (element: HTMLElement) => {
+  if (warnedOfLiveDocuments.has(element)) return;
+  warnedOfLiveDocuments.add(element);
+  if (element.querySelector('iframe')) {
+    console.warn(
+      'gpucanvas: this node contains an <iframe> (a live document). In GPU mode the iframe keeps the node re-rasterizing and can starve the raster budget for the whole canvas; consider rendering such nodes outside the canvas, in a DOM layer that follows the camera.',
+    );
+  }
+};
+
 /** How a backend shows a node: called once the base has checked the element. */
 export interface NodeHooks<N extends BaseNode> {
   /** Shows a new node; `element` already has the node styles. */
@@ -89,6 +108,7 @@ export function createBase<N extends BaseNode>(
     addNode(element, rect) {
       if (nodes.has(element)) return api.updateNode(element, rect);
       styleNode(element);
+      warnOnLiveDocument(element);
       nodes.set(element, hooks.add(element, rect));
     },
     updateNode(element, rect) {
