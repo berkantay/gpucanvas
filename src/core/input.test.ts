@@ -45,6 +45,9 @@ const pointerEvent = (overrides: Record<string, unknown>) => ({
 
 const wheelEvent = (overrides: Record<string, unknown>) => ({
   preventDefault() {},
+  composedPath: () => [],
+  cancelable: true,
+  timeStamp: 0,
   deltaX: 0,
   deltaY: 0,
   deltaMode: 0,

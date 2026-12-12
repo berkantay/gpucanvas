@@ -15,8 +15,47 @@ export const pointIn = (element: Element, event: { clientX: number; clientY: num
 };
 
 /**
+ * A pan keeps the wheel until it pauses this long. Without it, a scrollable element that slides
+ * under the pointer while the camera pans would take the wheel and stop the pan.
+ */
+const PAN_HOLD_MS = 200;
+
+/** Whether the wheel moves `element`'s own scroll position by `delta` along one axis. */
+const canScroll = (element: Element, delta: number, horizontal: boolean) => {
+  const room = horizontal
+    ? element.scrollWidth - element.clientWidth
+    : element.scrollHeight - element.clientHeight;
+  // Sizes are rounded, scroll positions are not: less than a pixel is no room.
+  if (room < 1) return false;
+  const style = getComputedStyle(element);
+  const overflow = horizontal ? style.overflowX : style.overflowY;
+  if (overflow !== 'auto' && overflow !== 'scroll') return false;
+  // Right-to-left and reversed flex content starts at its end and scrolls to negative positions.
+  const flex = style.display.includes('flex') ? style.flexDirection : '';
+  const reversed = horizontal
+    ? (style.direction === 'rtl') !== (flex === 'row-reverse')
+    : flex === 'column-reverse';
+  const position = horizontal ? element.scrollLeft : element.scrollTop;
+  const before = reversed ? room + position : position;
+  return (delta < 0 ? before : room - before) >= 1;
+};
+
+/** Whether an element under the pointer, inside `surface`, still has room to scroll this way. */
+const scrollsContent = (surface: Element, event: WheelEvent) => {
+  // Trackpads report a little of both axes; the larger one is the direction meant.
+  const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+  const delta = horizontal ? event.deltaX : event.deltaY;
+  for (const target of event.composedPath()) {
+    if (target === surface) return false;
+    if (target instanceof Element && canScroll(target, delta, horizontal)) return true;
+  }
+  return false;
+};
+
+/**
  * Wheel, drag and touch input: trackpad scroll pans, pinch or ctrl/cmd + wheel zooms, dragging
- * empty space pans, and a two-finger touch pinch zooms and pans, wherever the fingers land. Calls
+ * empty space pans, and a two-finger touch pinch zooms and pans, wherever the fingers land. Over a
+ * scrollable element inside a node, the wheel scrolls it while it has room, then pans. Calls
  * `onChange` with the next camera; the caller owns the camera value.
  */
 export function bindCameraInput(
@@ -24,10 +63,20 @@ export function bindCameraInput(
   getCamera: () => Camera,
   onChange: (camera: Camera) => void,
 ): () => void {
+  let lastPan = -Infinity;
   const onWheel = (event: WheelEvent) => {
+    const zooms = event.ctrlKey || event.metaKey;
+    if (!zooms) {
+      // The browser is already scrolling with this gesture, and keeps it to the end: a flick
+      // that reaches the end of a list does not throw the camera.
+      if (!event.cancelable) return;
+      const panning = event.timeStamp - lastPan < PAN_HOLD_MS;
+      if (!panning && scrollsContent(element, event)) return;
+      lastPan = event.timeStamp;
+    }
     event.preventDefault();
     const camera = getCamera();
-    if (event.ctrlKey || event.metaKey) {
+    if (zooms) {
       const factor = Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.05 : 0.01));
       const at = pointIn(element, event);
       onChange(zoomAt(camera, at.x, at.y, factor));
