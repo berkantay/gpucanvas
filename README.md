@@ -390,7 +390,7 @@ to npm from GitHub Actions, with provenance, through npm trusted publishing. See
    never touch the DOM. Raster work has a
    per-frame budget, so the camera stays smooth while pixels fill in.
 6. **Live updates.** A MutationObserver marks a node dirty when its content changes, and
-   loading images, web fonts and CSS transitions trigger a redraw. Animated content on nodes
+   scrolling, loading images, web fonts and CSS transitions trigger a redraw. Animated content on nodes
    under 200 screen pixels refreshes at most four times a second.
 7. **Input.** Only the page under the pointer is registered for hit testing, and its canvas
    transform puts the node under the pointer exactly where the GPU drew it. Clicks, typing, selection and
