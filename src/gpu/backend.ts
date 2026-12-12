@@ -80,6 +80,10 @@ export async function createGpuCanvas(
   host: HTMLElement,
   options: GpuCanvasOptions,
 ): Promise<GpuCanvas> {
+  // `mode: 'gpu'` gets here without the check that `auto` makes.
+  if (!supportsGpuCanvas()) {
+    throw new Error('gpucanvas: this browser does not have WebGPU and HTML-in-Canvas');
+  }
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
   if (!adapter) throw new Error('gpucanvas: no WebGPU adapter');
   const device = await adapter.requestDevice();
