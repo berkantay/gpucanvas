@@ -493,6 +493,16 @@ export async function createGpuCanvas(
     schedule();
   };
   canvas.addEventListener('load', onResourceLoad, true);
+  // Neither does scrolling, and a parked page gets no paint event for it.
+  const onScroll = (event: Event) => {
+    const node = nodeOf(nodes, event.target as Element);
+    if (!node) return;
+    // Outlined elements may have moved with it.
+    ringRects.clear();
+    node.dirty = true;
+    if (intersects(node.rect, base.view())) schedule();
+  };
+  canvas.addEventListener('scroll', onScroll, true);
   // Snapshots taken before a web font arrived show the fallback font.
   const onFontsLoaded = () => {
     for (const node of nodes.values()) node.dirty = true;
@@ -571,6 +581,7 @@ export async function createGpuCanvas(
       mutations.disconnect();
       document.fonts.removeEventListener('loadingdone', onFontsLoaded);
       canvas.removeEventListener('load', onResourceLoad, true);
+      canvas.removeEventListener('scroll', onScroll, true);
       resizeObserver.disconnect();
       canvas.onpaint = null;
       base.destroy();
