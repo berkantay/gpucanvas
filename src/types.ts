@@ -5,7 +5,10 @@ import type { Effect } from './features/effects';
 export type GpuCanvasMode = 'gpu' | 'dom';
 
 export interface GpuCanvasOptions {
-  /** `auto` uses the GPU path when WebGPU and HTML-in-Canvas are available, otherwise DOM. */
+  /**
+   * `auto` uses the GPU path when WebGPU and HTML-in-Canvas are available, otherwise DOM. `gpu`
+   * never falls back: `createGpuCanvas` rejects when either is missing.
+   */
   mode?: 'auto' | GpuCanvasMode;
   /** Canvas background, any CSS color. */
   background?: string;
