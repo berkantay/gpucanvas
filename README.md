@@ -397,7 +397,8 @@ to npm from GitHub Actions, with provenance, through npm trusted publishing. See
    hover all go to the real element. A focused node keeps its page live, lined up with its
    drawing when the pointer is elsewhere. Touch has no hover, so a
    tap makes the node under the finger live and hands the click to the element it landed on. A
-   two-finger pinch zooms and pans the camera wherever the fingers land.
+   two-finger pinch zooms and pans the camera wherever the fingers land. The wheel scrolls a
+   scrollable element under the pointer while it has room that way, and pans the camera otherwise.
 
 ## Measured (M-series Mac, Chrome 157, 1600 x 900 window, DPR 1)
 
