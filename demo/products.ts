@@ -637,6 +637,16 @@ export const PEOPLE = [
   ['John Clarkson', avatar('John Clarkson')],
   ['Aspen Lubin', avatar('Aspen Lubin')],
   ['Michael Ekstrom', avatar('Michael Ekstrom')],
+  ['Priya Raman', avatar('Priya Raman')],
+  ['Tomas Vega', avatar('Tomas Vega')],
+  ['Noor Haddad', avatar('Noor Haddad')],
+  ['Emil Berg', avatar('Emil Berg')],
+  ['Grace Okafor', avatar('Grace Okafor')],
+  ['Yuki Tanaka', avatar('Yuki Tanaka')],
+  ['Clara Moreau', avatar('Clara Moreau')],
+  ['Daniel Reyes', avatar('Daniel Reyes')],
+  ['Ines Costa', avatar('Ines Costa')],
+  ['Omar Farouk', avatar('Omar Farouk')],
 ] as const;
 /** Person `index` of PEOPLE, wrapping around: a name and an avatar. */
 export const person = (index: number) => PEOPLE[index % PEOPLE.length];

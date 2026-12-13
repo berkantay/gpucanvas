@@ -12,6 +12,9 @@ const REPLIES = [
   'Done, it is live now.',
 ];
 
+/** More than fit, so the list scrolls. */
+const THREADS = 18;
+
 const MINE =
   'ms-auto max-w-[60%] rounded-2xl rounded-br-md bg-accent-500 px-4 py-3 text-body-regular text-white';
 
@@ -19,7 +22,8 @@ const THEIRS =
   'max-w-[60%] rounded-2xl rounded-bl-md bg-background-secondary-default px-4 py-3 text-body-regular text-text-primary';
 
 export function Messages({ product, seed }: Props) {
-  const threads = rotate(product.entries, seed).slice(0, 6);
+  const entries = rotate(product.entries, seed);
+  const threads = Array.from({ length: THREADS }, (_, i) => entries[i % entries.length]);
   const [draft, setDraft] = useState('');
   const [sent, setSent] = useState<{ mine: boolean; text: string }[]>([]);
   const [typing, setTyping] = useState(true);
@@ -39,31 +43,33 @@ export function Messages({ product, seed }: Props) {
   return (
     <div className="flex h-full">
       <Sidebar product={product} active={3} />
-      <div className="flex w-[340px] shrink-0 flex-col gap-1 border-e border-border-button-default p-4">
+      <div className="flex w-[340px] shrink-0 flex-col gap-1 border-e border-border-button-default px-4 pt-4">
         <span className="mb-2 px-2 text-title-3-semibold text-text-primary">Messages</span>
-        {threads.map((entry, i) => {
-          const [name, avatar] = person(seed + i + 2);
-          return (
-            <div
-              key={entry.title}
-              className={cx(
-                'flex gap-3 rounded-xl p-3',
-                i === 0 && 'bg-accent-50 dark:bg-accent-950',
-              )}
-            >
-              <Avatar size="sm" src={avatar} alt={name} />
-              <div className="flex min-w-0 flex-col">
-                <span className="text-body-2-medium text-text-primary">{name}</span>
-                <span className="truncate text-caption-1-regular text-text-tertiary">
-                  About {entry.title}
-                </span>
+        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pb-4 [scrollbar-width:none]">
+          {threads.map((entry, i) => {
+            const [name, avatar] = person(seed + i + 2);
+            return (
+              <div
+                key={i}
+                className={cx(
+                  'flex gap-3 rounded-xl p-3',
+                  i === 0 && 'bg-accent-50 dark:bg-accent-950',
+                )}
+              >
+                <Avatar size="sm" src={avatar} alt={name} />
+                <div className="flex min-w-0 flex-col">
+                  <span className="text-body-2-medium text-text-primary">{name}</span>
+                  <span className="truncate text-caption-1-regular text-text-tertiary">
+                    About {entry.title}
+                  </span>
+                </div>
+                {i < 2 && (
+                  <span className="ms-auto mt-1 size-2 shrink-0 rounded-full bg-accent-500" />
+                )}
               </div>
-              {i < 2 && (
-                <span className="ms-auto mt-1 size-2 shrink-0 rounded-full bg-accent-500" />
-              )}
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-3 border-b border-border-button-default px-6 py-4">

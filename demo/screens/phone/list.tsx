@@ -26,20 +26,22 @@ export function PhoneList({ product, seed }: Props) {
           </button>
         ))}
       </div>
-      {rotate(product.entries, seed)
-        .filter((entry) => filter === 0 || entry.status === statuses[filter - 1])
-        .slice(0, 5)
-        .map((entry, i) => (
-          <div
-            key={entry.title}
-            className="flex flex-col gap-2 border-b border-border-button-default pb-3"
-          >
-            <Row entry={entry} product={product} seed={seed + i} />
-            <div className="ps-15">
-              <Status entry={entry} />
+      {/* Out to the screen's edges, so rows run under the tab bar and show there is more. */}
+      <div className="-mx-5 -mb-4 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-4 [scrollbar-width:none]">
+        {rotate(product.entries, seed)
+          .filter((entry) => filter === 0 || entry.status === statuses[filter - 1])
+          .map((entry, i) => (
+            <div
+              key={entry.title}
+              className="flex flex-col gap-2 border-b border-border-button-default pb-3"
+            >
+              <Row entry={entry} product={product} seed={seed + i} />
+              <div className="ps-15">
+                <Status entry={entry} />
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+      </div>
     </Phone>
   );
 }
