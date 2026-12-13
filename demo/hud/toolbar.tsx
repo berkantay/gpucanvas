@@ -22,6 +22,7 @@ import { BENCH_DURATION_MS } from '../bench';
 import { DEMO_EFFECTS, type DemoEffect } from '../effects';
 import { MODE_LABEL, MODES, NODE_COUNTS, parsePick, PICKS, type Pick } from '../settings';
 import type { GpuCanvasMode } from '../../src/index';
+import { Mark, Watermark } from '../brand';
 import { format, PANEL, REPO } from './shared';
 
 export function Toolbar({
@@ -78,7 +79,7 @@ export function Toolbar({
       )}
     >
       <span className="ps-1" title="gpucanvas">
-        <Logo />
+        <Mark className="h-7 w-auto text-text-primary" />
       </span>
       <span className={more}>
         <SegmentedControl
@@ -184,6 +185,7 @@ export function Toolbar({
         stars={stars}
         className={cx(PANEL, 'fixed right-4 bottom-4 z-10 h-11 ring-0 max-sm:hidden')}
       />
+      <Watermark className="right-5 bottom-[4.75rem] max-sm:hidden" />
       <IconButton
         icon={expanded ? RiCloseLine : RiEqualizerLine}
         aria-label="More controls"
@@ -192,18 +194,6 @@ export function Toolbar({
         className="ms-auto sm:hidden"
       />
     </div>
-  );
-}
-
-function Logo() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-7" aria-hidden>
-      <rect width="24" height="24" rx="7" className="fill-button-primary" />
-      <rect x="6" y="6" width="5" height="5" rx="1.5" className="fill-white" />
-      <rect x="13" y="6" width="5" height="5" rx="1.5" className="fill-white/60" />
-      <rect x="6" y="13" width="5" height="5" rx="1.5" className="fill-white/60" />
-      <rect x="13" y="13" width="5" height="5" rx="1.5" className="fill-white/30" />
-    </svg>
   );
 }
 

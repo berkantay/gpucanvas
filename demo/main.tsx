@@ -1,4 +1,6 @@
 import '@fontsource-variable/inter';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/newsreader';
 import './styles.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -315,6 +317,7 @@ function App() {
       <GpuCanvas
         mode={MODE}
         background={backgroundColor()}
+        selectionColor="#f44220"
         snapshotFallback={snapshotFallback}
         className="h-screen w-screen"
         onReady={(instance) => {
