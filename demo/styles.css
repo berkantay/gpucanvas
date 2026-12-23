@@ -4,48 +4,54 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * The demo's design tokens: text, surfaces, one accent scale and a type scale. Screens re-brand
- * the accent per product (see `.brand`), everything else stays shared.
+ * The demo's design tokens. The page around the canvas wears the gpucanvas brand: paper, ink and
+ * one vermilion accent, Geist for interface and Newsreader for display. Product screens put their
+ * own look back on (see `.brand`), so they still read as the different apps people build.
  */
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Newsreader Variable', ui-serif, Georgia, serif;
 
-  --color-text-primary: #0a0a0a;
-  --color-text-secondary: #404040;
-  --color-text-tertiary: #737373;
+  --color-paper: #f7f4eb;
+  --color-ink: #191917;
+  --color-vermilion: #f44220;
+
+  --color-text-primary: var(--color-ink);
+  --color-text-secondary: #4b4a44;
+  --color-text-tertiary: #7d7a70;
   --color-text-link: var(--color-accent-600);
-  --color-background-primary-default: #ffffff;
-  --color-background-secondary-default: #f5f5f5;
-  --color-background-tertiary-default: #e9e9e9;
-  --color-background-full: #ffffff;
-  --color-border-button-default: #e5e5e5;
+  --color-background-primary-default: #fcfbf7;
+  --color-background-secondary-default: #efebe0;
+  --color-background-tertiary-default: #e4dfd2;
+  --color-background-full: var(--color-paper);
+  --color-border-button-default: #ddd8ca;
   --color-button-primary: var(--color-accent-500);
 
-  --color-accent-50: #eff6ff;
-  --color-accent-100: #dbeafe;
-  --color-accent-200: #bfdbfe;
-  --color-accent-300: #93c5fd;
-  --color-accent-400: #60a5fa;
-  --color-accent-500: #3b82f6;
-  --color-accent-600: #2563eb;
-  --color-accent-700: #1d4ed8;
-  --color-accent-800: #1e40af;
-  --color-accent-900: #1e3a8a;
-  --color-accent-950: #172554;
+  --color-accent-50: color-mix(in oklab, var(--color-vermilion) 8%, var(--color-paper));
+  --color-accent-100: color-mix(in oklab, var(--color-vermilion) 16%, var(--color-paper));
+  --color-accent-200: color-mix(in oklab, var(--color-vermilion) 32%, var(--color-paper));
+  --color-accent-300: color-mix(in oklab, var(--color-vermilion) 52%, var(--color-paper));
+  --color-accent-400: color-mix(in oklab, var(--color-vermilion) 76%, var(--color-paper));
+  --color-accent-500: var(--color-vermilion);
+  --color-accent-600: color-mix(in oklab, var(--color-vermilion) 85%, var(--color-ink));
+  --color-accent-700: color-mix(in oklab, var(--color-vermilion) 70%, var(--color-ink));
+  --color-accent-800: color-mix(in oklab, var(--color-vermilion) 55%, var(--color-ink));
+  --color-accent-900: color-mix(in oklab, var(--color-vermilion) 42%, var(--color-ink));
+  --color-accent-950: color-mix(in oklab, var(--color-vermilion) 28%, var(--color-ink));
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.08);
-  --shadow-dropdown: 0 8px 24px rgb(0 0 0 / 0.12);
+  --shadow-card: 0 1px 2px rgb(25 25 23 / 0.06), 0 1px 3px rgb(25 25 23 / 0.08);
+  --shadow-dropdown: 0 8px 24px rgb(25 25 23 / 0.1);
 }
 
 .dark {
-  --color-text-primary: #fafafa;
-  --color-text-secondary: #d4d4d4;
-  --color-text-tertiary: #a3a3a3;
-  --color-background-primary-default: #1c1c1c;
-  --color-background-secondary-default: #262626;
-  --color-background-tertiary-default: #303030;
-  --color-background-full: #111111;
-  --color-border-button-default: #2e2e2e;
+  --color-text-primary: var(--color-paper);
+  --color-text-secondary: #cfccc1;
+  --color-text-tertiary: #97948a;
+  --color-background-primary-default: #1f1f1d;
+  --color-background-secondary-default: #2a2a27;
+  --color-background-tertiary-default: #34342f;
+  --color-background-full: #141413;
+  --color-border-button-default: #31312c;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-dropdown: 0 8px 24px rgb(0 0 0 / 0.5);
 }
@@ -156,18 +162,24 @@ body,
 body {
   font-family: var(--font-sans);
   color: var(--color-text-primary);
-  /* The canvas sits one step below its surfaces: grey under white cards in light, near black
-     under dark grey cards in dark. */
-  background: var(--color-background-secondary-default);
+  background: var(--color-background-full);
   -webkit-font-smoothing: antialiased;
 }
 
-.dark body {
-  background: var(--color-background-full);
-}
-
-/* A product's frame re-brands the screen: the whole accent scale comes from one --brand colour. */
+/* A product's frame re-brands the screen: its own type and neutrals, and the whole accent scale
+   from one --brand colour. */
 .brand {
+  font-family: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-text-primary: #0a0a0a;
+  --color-text-secondary: #404040;
+  --color-text-tertiary: #737373;
+  --color-background-primary-default: #ffffff;
+  --color-background-secondary-default: #f5f5f5;
+  --color-background-tertiary-default: #e9e9e9;
+  --color-background-full: #ffffff;
+  --color-border-button-default: #e5e5e5;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-dropdown: 0 8px 24px rgb(0 0 0 / 0.12);
   --color-accent-50: color-mix(in oklab, var(--brand) 8%, white);
   --color-accent-100: color-mix(in oklab, var(--brand) 16%, white);
   --color-accent-200: color-mix(in oklab, var(--brand) 32%, white);
@@ -179,6 +191,19 @@ body {
   --color-accent-800: color-mix(in oklab, var(--brand) 55%, black);
   --color-accent-900: color-mix(in oklab, var(--brand) 42%, black);
   --color-accent-950: color-mix(in oklab, var(--brand) 28%, black);
+}
+
+.dark .brand {
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #d4d4d4;
+  --color-text-tertiary: #a3a3a3;
+  --color-background-primary-default: #1c1c1c;
+  --color-background-secondary-default: #262626;
+  --color-background-tertiary-default: #303030;
+  --color-background-full: #111111;
+  --color-border-button-default: #2e2e2e;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-dropdown: 0 8px 24px rgb(0 0 0 / 0.5);
 }
 
 @keyframes thinking {

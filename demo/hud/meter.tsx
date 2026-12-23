@@ -71,7 +71,7 @@ export function Meter({
         )}
       </div>
       <div className="flex items-baseline gap-1.5 sm:mt-1">
-        <span className="text-display-2-semibold text-text-primary tabular-nums max-sm:text-title-2-semibold">
+        <span className="font-display text-display-2-semibold font-normal text-text-primary tabular-nums max-sm:text-title-2-semibold">
           {fps}
         </span>
         <span className="text-body-medium text-text-secondary">fps</span>
